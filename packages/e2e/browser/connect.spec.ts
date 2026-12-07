@@ -20,11 +20,18 @@ async function connectTo(page: Page, url: string): Promise<void> {
   await page.getByRole("button", { name: "Connect", exact: true }).click();
 }
 
-test("shows the address box and no game list while the list is empty", async ({ page }) => {
+test("shows the address box and the game list", async ({ page }) => {
   await open(page);
   await expect(page.getByRole("heading", { name: "Connect to a game" })).toBeVisible();
   await expect(page.getByLabel("Game address")).toBeVisible();
-  await expect(page.locator("#connect-games")).toBeHidden();
+  await expect(page.getByRole("list", { name: "Games" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Connect to StickMUD" })).toBeVisible();
+  await expect(page.locator("#connect-session")).toBeHidden();
+});
+
+test("focuses a listed game's button from the link, without connecting", async ({ page }) => {
+  await open(page, "/connect/#game=stickmud");
+  await expect(page.getByRole("button", { name: "Connect to StickMUD" })).toBeFocused();
   await expect(page.locator("#connect-session")).toBeHidden();
 });
 
